@@ -8,6 +8,7 @@ import { HttpError } from "@/lib/http-error";
 import { rateLimit } from "@/lib/rate-limit";
 import { verifyChatbotVideoTicket } from "@/lib/chatbot-video-ticket";
 import { getChatbotLocationScope } from "@/lib/chatbot-admin";
+import { env } from "@/lib/env";
 
 interface RoomMessageRow extends RowDataPacket {
   id: number;
@@ -136,12 +137,12 @@ async function publishCallChat(
   roomId: string,
   message: { id: string; author: "agent"; text: string; createdAt: string },
 ) {
-  const secret = process.env.CHATBOT_REALTIME_SECRET;
+  const secret = env.CHATBOT_REALTIME_SECRET;
   if (!secret) {
     console.error("[chat-realtime] Set CHATBOT_REALTIME_SECRET to publish video-call messages.");
     return false;
   }
-  const baseUrl = process.env.CHATBOT_REALTIME_URL || "http://127.0.0.1:8002";
+  const baseUrl = env.CHATBOT_REALTIME_URL || "http://127.0.0.1:8002";
   try {
     const response = await fetch(`${baseUrl.replace(/\/$/, "")}/internal/publish`, {
       method: "POST",

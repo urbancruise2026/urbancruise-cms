@@ -1,10 +1,11 @@
 import jwt from "jsonwebtoken";
+import { env } from "./env";
 
 const ticketIssuer = "cms-urban-cruise";
 const ticketAudience = "urban-cruise-chatbot-realtime";
 
 export function createChatbotRealtimeTicket(userId: number) {
-  const secret = process.env.CHATBOT_REALTIME_SECRET;
+  const secret = env.CHATBOT_REALTIME_SECRET;
   if (!secret) throw new Error("Missing CHATBOT_REALTIME_SECRET.");
   return jwt.sign(
     { scope: "chatbot.manage" },
@@ -25,7 +26,7 @@ export async function publishChatbotRealtimeEvent(
   kind: "message" | "status",
   messageId?: number,
 ) {
-  const secret = process.env.CHATBOT_REALTIME_SECRET;
+  const secret = env.CHATBOT_REALTIME_SECRET;
   if (!secret) {
     if (!missingPublisherConfigReported) {
       console.error("[chat-realtime] Set CHATBOT_REALTIME_SECRET to publish live events.");
@@ -34,7 +35,7 @@ export async function publishChatbotRealtimeEvent(
     return false;
   }
 
-  const baseUrl = process.env.CHATBOT_REALTIME_URL || "http://127.0.0.1:8002";
+  const baseUrl = env.CHATBOT_REALTIME_URL || "http://127.0.0.1:8002";
   try {
     const response = await fetch(`${baseUrl.replace(/\/$/, "")}/internal/publish`, {
       method: "POST",
