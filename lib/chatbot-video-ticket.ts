@@ -1,4 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { env } from "./env";
 
 export interface ChatbotVideoTicketClaims {
   roomId: string;
@@ -10,7 +11,7 @@ export interface ChatbotVideoTicketClaims {
 }
 
 export function createChatbotVideoTicket(roomId: string, sessionId: number, displayName: string) {
-  const secret = process.env.CHATBOT_REALTIME_SECRET;
+  const secret = env.CHATBOT_REALTIME_SECRET;
   if (!secret) throw new Error("Missing CHATBOT_REALTIME_SECRET.");
   const claims: ChatbotVideoTicketClaims = {
     roomId,
@@ -26,7 +27,7 @@ export function createChatbotVideoTicket(roomId: string, sessionId: number, disp
 }
 
 export function verifyChatbotVideoTicket(ticket: unknown, roomId: string) {
-  const secret = process.env.CHATBOT_REALTIME_SECRET;
+  const secret = env.CHATBOT_REALTIME_SECRET;
   if (!secret || typeof ticket !== "string") return null;
   const [payload, signature, extra] = ticket.split(".");
   if (!payload || !signature || extra || !/^[a-f0-9]{64}$/i.test(signature)) return null;

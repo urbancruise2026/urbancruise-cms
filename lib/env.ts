@@ -22,6 +22,7 @@ export const env = {
   DB_PASSWORD: optionalEnv("DB_PASSWORD", ""),
   DB_NAME: optionalEnv("DB_NAME", "urban_cruise"),
 
+
   // JWT — required in production
   JWT_SECRET:
     process.env.NODE_ENV === "production"
@@ -47,4 +48,11 @@ export const env = {
   WEBSITE_ORIGIN: optionalEnv("WEBSITE_ORIGIN", "http://localhost:3000"),
   WEBSITE_ORIGINS: optionalEnv("WEBSITE_ORIGINS", ""),
   REVALIDATE_SECRET: optionalEnv("REVALIDATE_SECRET", ""),
+
+  // Google Pagespeed API
+  CHATBOT_REALTIME_SECRET: optionalEnv("CHATBOT_REALTIME_SECRET", ""),
+  CHATBOT_REALTIME_URL: optionalEnv("CHATBOT_REALTIME_URL", ""),
+  NEXT_PUBLIC_CHAT_REALTIME_URL: optionalEnv("NEXT_PUBLIC_CHAT_REALTIME_URL", ""),
+
+  
 } as const;

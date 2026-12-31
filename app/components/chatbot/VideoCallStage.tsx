@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { env } from "@/lib/env";
 import { io, type Socket } from "socket.io-client";
 import { api } from "@/lib/api";
 import {
@@ -191,7 +192,7 @@ function useVideoCallRoom({ ticket, participantId }: UseVideoCallRoomOptions) {
         }
         streamRef.current = localStreamValue;
         setLocalStream(localStreamValue);
-        const socket = io(process.env.NEXT_PUBLIC_CHAT_REALTIME_URL || "http://localhost:8002", {
+        const socket = io(env.NEXT_PUBLIC_CHAT_REALTIME_URL || "http://localhost:8002", {
           auth: { ticket },
         });
         socketRef.current = socket;
