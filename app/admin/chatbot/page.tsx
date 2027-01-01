@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { env } from "@/lib/env";
 import useSWR from "swr";
 import Link from "next/link";
 import { io } from "socket.io-client";
@@ -221,7 +220,7 @@ export default function ChatbotAdminPage() {
   }, [refreshConversations, refreshOverview, refreshThread]);
 
   useEffect(() => {
-    const realtimeUrl = env.NEXT_PUBLIC_CHAT_REALTIME_URL;
+    const realtimeUrl = process.env.NEXT_PUBLIC_CHAT_REALTIME_URL;
     if (!realtimeUrl) return;
 
     const socket = io(realtimeUrl, {
