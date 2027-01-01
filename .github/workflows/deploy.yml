@@ -1,0 +1,73 @@
+# Auto-deploy the CMS to sandbox.cms.urbancruise.in on every push to main.
+# GitHub builds first. If any step fails, the server is never touched.
+# The server then smoke-tests the new release before going live.
+name: Deploy CMS (sandbox)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cms-sandbox
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js (MUST match `node -v` on the server)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install packages
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          # Placeholder for the build only. The real one is in shared/.env.
+          JWT_SECRET: build_only_placeholder
+          # NEXT_PUBLIC_* and page metadata are fixed at build time.
+          # Set these under Settings -> Secrets and variables -> Actions -> Variables.
+          NEXT_PUBLIC_CHAT_REALTIME_URL: ${{ vars.NEXT_PUBLIC_CHAT_REALTIME_URL }}
+          WEBSITE_ORIGIN: ${{ vars.WEBSITE_ORIGIN }}
+
+      - name: Create release package
+        run: |
+          tar -czf release.tar.gz --exclude=.next/cache \
+            package.json package-lock.json next.config.ts public .next
+          ls -lh release.tar.gz
+
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Deploy to server
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+              -o IdentitiesOnly=yes \
+              -o StrictHostKeyChecking=yes \
+              -o ServerAliveInterval=30 \
+              "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+              "${{ github.sha }}" < release.tar.gz
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
